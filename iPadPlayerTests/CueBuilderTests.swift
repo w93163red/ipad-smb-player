@@ -79,4 +79,41 @@ struct CueBuilderTests {
         #expect(cues[0].end == 61.2)
         #expect(cues[0].text == "Later")
     }
+
+    @Test("a CJK word holding several sentences splits into one cue per sentence")
+    func cjkSentenceSplit() {
+        let words = [
+            Word(start: 0.08, end: 7.28, text: "もう間に合わないよ。ちょっと待って。電車は6時15分発で、駅は3つ先のブロックだよ。"),
+        ]
+        let cues = builder.build(words, chunkStart: 0)
+        #expect(cues.count == 3)
+        #expect(cues[0].text == "もう間に合わないよ。")
+        #expect(cues[1].text == "ちょっと待って。")
+        #expect(cues[2].text == "電車は6時15分発で、駅は3つ先のブロックだよ。")
+        #expect(cues[0].start == 0.08)
+        #expect(abs(cues.last!.end - 7.28) < 0.0001)
+        #expect(cues[0].end <= cues[1].start && cues[1].end <= cues[2].start)
+    }
+
+    @Test("a single-sentence CJK word keeps its timing")
+    func cjkSingleSentence() {
+        let words = [Word(start: 0.1, end: 2.0, text: "お金の問題じゃないんだ、マーカス。")]
+        let cues = builder.build(words, chunkStart: 0)
+        #expect(cues.count == 1)
+        #expect(cues[0].text == "お金の問題じゃないんだ、マーカス。")
+        #expect(cues[0].start == 0.1)
+        #expect(cues[0].end == 2.0)
+    }
+
+    @Test("Latin words keep their spaces")
+    func latinSpacing() {
+        let words = [
+            Word(start: 0.0, end: 0.4, text: "It's"),
+            Word(start: 0.5, end: 1.0, text: "6:15"),
+            Word(start: 1.1, end: 1.6, text: "now."),
+        ]
+        let cues = builder.build(words, chunkStart: 0)
+        #expect(cues.count == 1)
+        #expect(cues[0].text == "It's 6:15 now.")
+    }
 }
