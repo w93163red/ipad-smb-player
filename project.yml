@@ -1,0 +1,64 @@
+name: iPadPlayer
+options:
+  bundleIdPrefix: local.ling
+  createIntermediateGroups: true
+packages:
+  AetherEngine:
+    path: vendor/AetherEngine
+  SMBClient:
+    url: https://github.com/kishikawakatsumi/SMBClient
+    from: "0.3.1"
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+targets:
+  iPadPlayer:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - iPadPlayer
+    dependencies:
+      - package: AetherEngine
+        product: AetherEngine
+      - package: AetherEngine
+        product: AetherEngineSMB
+      - package: SMBClient
+        product: SMBClient
+    info:
+      path: iPadPlayer/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocalNetworkUsageDescription: 访问局域网 WebDAV 与字幕服务
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_IDENTITY: "Apple Development"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  iPadPlayerTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - iPadPlayerTests
+    dependencies:
+      - target: iPadPlayer
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  iPadPlayer:
+    build:
+      targets:
+        iPadPlayer: all
+        iPadPlayerTests: [test]
+    test:
+      targets: [iPadPlayerTests]
