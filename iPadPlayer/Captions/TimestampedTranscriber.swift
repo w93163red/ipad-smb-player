@@ -6,14 +6,32 @@ import Foundation
 struct TimestampedTranscriber: ChunkTranscriber {
     var endpoint: URL
     var model: String
+    /// Optional language hint (e.g. `ja`, `en`); empty lets the server detect.
+    var language: String = ""
     var timeout: TimeInterval = 20
 
     func transcribe(_ samples: [Int16]) async throws -> [Word] {
         let wav = Self.makeWAV(from: samples)
-        let data = try await Self.post(endpoint: endpoint, model: model, wav: wav, timeout: timeout)
-        let words = try Self.parseWords(from: data)
+        let data = try await Self.post(endpoint: endpoint, model: model, wav: wav, language: language, timeout: timeout)
+        var words = try Self.parseWords(from: data)
+        // Without a language hint Cohere's Japanese output collapses to one
+        // word per chunk; asking again with `language=ja` yields token-level
+        // timestamps (Chinese stays one word either way).
+        if language.isEmpty, Self.looksLikeUnsegmentedJapanese(words) {
+            let retry = try await Self.post(endpoint: endpoint, model: model, wav: wav, language: "ja", timeout: timeout)
+            let jaWords = try Self.parseWords(from: retry)
+            if jaWords.count > words.count { words = jaWords }
+        }
         print("[ASR] bytes=\(wav.count) parsedWords=\(words.count) first=\(words.first?.text ?? "-")")
         return words
+    }
+
+    /// One word holding a whole chunk of kana-bearing text.
+    static func looksLikeUnsegmentedJapanese(_ words: [Word]) -> Bool {
+        guard words.count == 1, let text = words.first?.text else { return false }
+        return text.unicodeScalars.contains { scalar in
+            (0x3040...0x309F).contains(scalar.value) || (0x30A0...0x30FF).contains(scalar.value)
+        }
     }
 
     /// 16 kHz mono PCM16 WAV container around raw Int16 samples.
@@ -45,7 +63,7 @@ struct TimestampedTranscriber: ChunkTranscriber {
         return data
     }
 
-    static func post(endpoint: URL, model: String, wav: Data, timeout: TimeInterval) async throws -> Data {
+    static func post(endpoint: URL, model: String, wav: Data, language: String = "", timeout: TimeInterval) async throws -> Data {
         let boundary = "----iPadPlayer\(UUID().uuidString)"
         var body = Data()
         func field(_ name: String, _ value: String) {
@@ -54,6 +72,7 @@ struct TimestampedTranscriber: ChunkTranscriber {
         field("model", model)
         field("response_format", "verbose_json")
         field("timestamp_granularities[]", "word")
+        if !language.isEmpty { field("language", language) }
         body.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n".utf8))
         body.append(wav)
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))

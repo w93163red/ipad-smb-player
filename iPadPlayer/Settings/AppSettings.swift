@@ -13,6 +13,20 @@ struct ASRConfig: Codable, Equatable {
     var enabled = true
     var endpoint = "http://192.168.50.247:8000/v1/audio/transcriptions"
     var model = "cohere"
+    /// Optional language hint sent as `language` (e.g. `ja`, `en`); empty means auto.
+    var language = ""
+
+    init() {}
+
+    private enum CodingKeys: String, CodingKey { case enabled, endpoint, model, language }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        endpoint = try c.decodeIfPresent(String.self, forKey: .endpoint) ?? "http://192.168.50.247:8000/v1/audio/transcriptions"
+        model = try c.decodeIfPresent(String.self, forKey: .model) ?? "cohere"
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? ""
+    }
 }
 
 struct TranslationConfig: Codable, Equatable {
@@ -155,7 +169,7 @@ final class AppSettings {
 
     func makeChunkTranscriber() -> (any ChunkTranscriber)? {
         guard asr.enabled, let url = URL(string: asr.endpoint) else { return nil }
-        return TimestampedTranscriber(endpoint: url, model: asr.model)
+        return TimestampedTranscriber(endpoint: url, model: asr.model, language: asr.language)
     }
 
     func makeTranslator() -> (any Translator)? {

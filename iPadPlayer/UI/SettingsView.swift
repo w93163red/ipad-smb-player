@@ -13,7 +13,7 @@ struct SettingsView: View {
 
     private enum Field: Hashable {
         case smbHost, smbShare, smbRootPath, smbUsername, smbPassword, smbDomain
-        case asrEndpoint, asrModel
+        case asrEndpoint, asrModel, asrLanguage
         case translationEndpoint, translationModel, translationKey
     }
 
@@ -105,6 +105,10 @@ struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .asrModel)
+                    TextField("源语言（可选，如 ja、en，留空自动）", text: $settings.asr.language)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focusedField, equals: .asrLanguage)
                 }
                 Section("翻译（OpenAI 兼容）") {
                     Toggle("启用", isOn: $settings.translation.enabled)
