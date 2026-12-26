@@ -328,7 +328,9 @@ struct PlayerScreen: View {
                     scrubTime = Self.scrubTarget(base: scrubBaseTime,
                                                  translationWidth: Double(drag.translation.width),
                                                  width: width,
-                                                 duration: duration)
+                                                 duration: duration,
+                                                 startY: Double(drag.startLocation.y),
+                                                 height: height)
                 case .volume, .brightness:
                     let delta = -drag.translation.height / max(height, 1)
                     let value = min(max(verticalStart + delta, 0), 1)
@@ -354,13 +356,23 @@ struct PlayerScreen: View {
             }
     }
 
-    /// A full screen-width horizontal drag covers this many seconds, the same
-    /// anywhere on the screen and for any video length.
+    /// A full screen-width horizontal drag at the vertical middle of the screen
+    /// covers this many seconds, for any video length.
     static let scrubSecondsPerScreenWidth: Double = 300
 
-    /// Scrub target for a horizontal drag: fixed sensitivity, clamped to the video.
-    static func scrubTarget(base: Double, translationWidth: Double, width: Double, duration: Double) -> Double {
-        let secondsPerPoint = scrubSecondsPerScreenWidth / max(width, 1)
+    /// Sensitivity multiplier by where the drag starts vertically: 1.5 at the
+    /// top of the screen, 1.0 in the middle, 0.5 at the bottom.
+    static func scrubSpeedFactor(startY: Double, height: Double) -> Double {
+        let position = min(max(startY / max(height, 1), 0), 1)
+        return 1.5 - position
+    }
+
+    /// Scrub target for a horizontal drag: the higher the drag starts, the
+    /// faster the scrub; clamped to the video.
+    static func scrubTarget(base: Double, translationWidth: Double, width: Double, duration: Double,
+                            startY: Double = 0.5, height: Double = 1) -> Double {
+        let factor = height > 0 ? scrubSpeedFactor(startY: startY, height: height) : 1
+        let secondsPerPoint = scrubSecondsPerScreenWidth * factor / max(width, 1)
         let target = base + translationWidth * secondsPerPoint
         return min(max(target, 0), max(duration, 0.1))
     }
