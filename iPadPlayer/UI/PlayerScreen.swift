@@ -325,9 +325,10 @@ struct PlayerScreen: View {
                 }
                 switch panAxis {
                 case .scrub:
-                    let secondsPerPoint = min(max(duration, 30), 300) / max(width, 1)
-                    let target = scrubBaseTime + Double(drag.translation.width) * secondsPerPoint
-                    scrubTime = min(max(target, 0), max(duration, 0.1))
+                    scrubTime = Self.scrubTarget(base: scrubBaseTime,
+                                                 translationWidth: Double(drag.translation.width),
+                                                 width: width,
+                                                 duration: duration)
                 case .volume, .brightness:
                     let delta = -drag.translation.height / max(height, 1)
                     let value = min(max(verticalStart + delta, 0), 1)
@@ -351,6 +352,17 @@ struct PlayerScreen: View {
                 verticalMode = nil
                 controlsTimer &+= 1
             }
+    }
+
+    /// A full screen-width horizontal drag covers this many seconds, the same
+    /// anywhere on the screen and for any video length.
+    static let scrubSecondsPerScreenWidth: Double = 120
+
+    /// Scrub target for a horizontal drag: fixed sensitivity, clamped to the video.
+    static func scrubTarget(base: Double, translationWidth: Double, width: Double, duration: Double) -> Double {
+        let secondsPerPoint = scrubSecondsPerScreenWidth / max(width, 1)
+        let target = base + translationWidth * secondsPerPoint
+        return min(max(target, 0), max(duration, 0.1))
     }
 
     private func deltaText(_ seconds: Double) -> String {
