@@ -40,7 +40,7 @@ struct CueBuilder: Sendable {
 
             if let last = current.last, let first = current.first {
                 let candidate = Self.join(currentText, text)
-                let endsSentence = currentText.last.map { Self.sentenceEndings.contains($0) } ?? false
+                let endsSentence = Self.endsSentence(currentText)
                 let gapTooLong = word.start - last.end > maxGap
                 let tooLong = candidate.count > maxCharacters
                 let tooSlow = word.end - first.start > maxDuration
@@ -76,22 +76,35 @@ struct CueBuilder: Sendable {
         }
     }
 
-    /// Splits a word that contains CJK text into sentence pieces at sentence
-    /// punctuation, sharing its time span by character count. Cohere's word
-    /// timestamps return a whole Japanese chunk as a single word, which would
-    /// otherwise become one cue per chunk.
+    /// Splits a word that contains CJK text into sentence pieces at CJK
+    /// sentence punctuation, sharing its time span by character count. Cohere's
+    /// word timestamps return a whole Chinese chunk as a single word, which
+    /// would otherwise become one cue per chunk. ASCII `.` `?` `!` are left
+    /// alone so decimals and versions inside CJK text stay intact.
     static func splitCJK(_ word: Word) -> [Word] {
         let text = word.text
         guard text.contains(where: isCJK) else { return [word] }
         var pieces: [String] = []
         var piece = ""
-        for ch in text {
+        var chars = Array(text)
+        var i = 0
+        while i < chars.count {
+            let ch = chars[i]
             piece.append(ch)
-            if sentenceEndings.contains(ch) {
+            if cjkSentenceEndings.contains(ch) {
+                // Keep runs like "……" or "！？" and closing marks "」』）" with the sentence.
+                var j = i + 1
+                while j < chars.count, cjkSentenceEndings.contains(chars[j]) || closingMarks.contains(chars[j]) {
+                    piece.append(chars[j])
+                    j += 1
+                }
+                i = j
                 let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty { pieces.append(trimmed) }
                 piece = ""
+                continue
             }
+            i += 1
         }
         let tail = piece.trimmingCharacters(in: .whitespacesAndNewlines)
         if !tail.isEmpty { pieces.append(tail) }
@@ -107,4 +120,19 @@ struct CueBuilder: Sendable {
             return Word(start: start, end: end, text: text)
         }
     }
+
+    /// True when the text ends a sentence, possibly followed by closing marks.
+    private static func endsSentence(_ text: String) -> Bool {
+        var index = text.endIndex
+        while index > text.startIndex {
+            index = text.index(before: index)
+            let ch = text[index]
+            if closingMarks.contains(ch) { continue }
+            return sentenceEndings.contains(ch)
+        }
+        return false
+    }
+
+    private static let cjkSentenceEndings: Set<Character> = ["。", "？", "！", "…", "｡"]
+    private static let closingMarks: Set<Character> = ["」", "』", "】", "）", "》", "〉", "”", "’", ")", "]", "}"]
 }

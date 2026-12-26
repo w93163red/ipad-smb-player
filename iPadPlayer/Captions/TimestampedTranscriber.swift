@@ -3,34 +3,55 @@ import Foundation
 /// Batch ASR over an OpenAI-compatible `/v1/audio/transcriptions` endpoint
 /// configured for word timestamps. One request per 60 s audio chunk; returns
 /// words timed relative to the start of that chunk.
-struct TimestampedTranscriber: ChunkTranscriber {
-    var endpoint: URL
-    var model: String
+final class TimestampedTranscriber: ChunkTranscriber, @unchecked Sendable {
+    let endpoint: URL
+    let model: String
     /// Optional language hint (e.g. `ja`, `en`); empty lets the server detect.
-    var language: String = ""
-    var timeout: TimeInterval = 20
+    let language: String
+    let timeout: TimeInterval
+    private let lock = NSLock()
+    /// Language learned from a successful retry, reused for later chunks.
+    private var learnedLanguage: String?
+
+    init(endpoint: URL, model: String, language: String = "", timeout: TimeInterval = 20) {
+        self.endpoint = endpoint
+        self.model = model
+        self.language = language.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        self.timeout = timeout
+    }
 
     func transcribe(_ samples: [Int16]) async throws -> [Word] {
         let wav = Self.makeWAV(from: samples)
-        let data = try await Self.post(endpoint: endpoint, model: model, wav: wav, language: language, timeout: timeout)
+        let hint = language.isEmpty ? learnedLanguage : language
+        let data = try await Self.post(endpoint: endpoint, model: model, wav: wav, language: hint ?? "", timeout: timeout)
         var words = try Self.parseWords(from: data)
         // Without a language hint Cohere's Japanese output collapses to one
         // word per chunk; asking again with `language=ja` yields token-level
-        // timestamps (Chinese stays one word either way).
+        // timestamps (Chinese stays one word either way). A failed retry must
+        // not lose the words the first request already returned.
         if language.isEmpty, Self.looksLikeUnsegmentedJapanese(words) {
-            let retry = try await Self.post(endpoint: endpoint, model: model, wav: wav, language: "ja", timeout: timeout)
-            let jaWords = try Self.parseWords(from: retry)
-            if jaWords.count > words.count { words = jaWords }
+            if let retry = try? await Self.post(endpoint: endpoint, model: model, wav: wav, language: "ja", timeout: timeout),
+               let jaWords = try? Self.parseWords(from: retry),
+               jaWords.count > words.count {
+                words = jaWords
+                lock.lock(); learnedLanguage = "ja"; lock.unlock()
+            }
         }
         print("[ASR] bytes=\(wav.count) parsedWords=\(words.count) first=\(words.first?.text ?? "-")")
         return words
     }
 
-    /// One word holding a whole chunk of kana-bearing text.
+    /// A kana-bearing word that is long and slow enough to be a whole phrase
+    /// rather than a token: the server returned the chunk unsegmented.
     static func looksLikeUnsegmentedJapanese(_ words: [Word]) -> Bool {
-        guard words.count == 1, let text = words.first?.text else { return false }
-        return text.unicodeScalars.contains { scalar in
-            (0x3040...0x309F).contains(scalar.value) || (0x30A0...0x30FF).contains(scalar.value)
+        words.contains { word in
+            let text = word.text
+            guard text.count >= 8, word.end - word.start >= 1.0 else { return false }
+            let hasKana = text.unicodeScalars.contains { scalar in
+                (0x3040...0x309F).contains(scalar.value) || (0x30A0...0x30FF).contains(scalar.value)
+            }
+            guard hasKana else { return false }
+            return text.count >= 12 || (text.count >= 8 && word.end - word.start >= 2.0 && text.contains(where: { "。？！…".contains($0) }))
         }
     }
 

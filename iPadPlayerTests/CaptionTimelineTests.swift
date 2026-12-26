@@ -259,11 +259,18 @@ struct TimestampedTranscriberParsingTests {
     func detectsUnsegmentedJapanese() {
         let ja = [Word(start: 0.08, end: 7.28, text: "もう間に合わないよ。ちょっと待って。")]
         #expect(TimestampedTranscriber.looksLikeUnsegmentedJapanese(ja))
+        let paused = [
+            Word(start: 0.08, end: 3.0, text: "もう間に合わないよ。"),
+            Word(start: 3.5, end: 7.0, text: "ちょっと待って。"),
+        ]
+        #expect(TimestampedTranscriber.looksLikeUnsegmentedJapanese(paused))
         let tokenized = [
             Word(start: 0.08, end: 0.24, text: "もう"),
             Word(start: 0.24, end: 0.32, text: "間"),
         ]
         #expect(!TimestampedTranscriber.looksLikeUnsegmentedJapanese(tokenized))
+        let short = [Word(start: 0.1, end: 1.2, text: "ありがとうございます")]
+        #expect(!TimestampedTranscriber.looksLikeUnsegmentedJapanese(short))
         let zh = [Word(start: 0.08, end: 4.48, text: "等一下,让我想一想。")]
         #expect(!TimestampedTranscriber.looksLikeUnsegmentedJapanese(zh))
         let en = [Word(start: 0, end: 2, text: "Hold on.")]

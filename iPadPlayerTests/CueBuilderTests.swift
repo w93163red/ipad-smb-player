@@ -105,6 +105,16 @@ struct CueBuilderTests {
         #expect(cues[0].end == 2.0)
     }
 
+    @Test("CJK split keeps ellipses, closing quotes and decimals together")
+    func cjkPunctuationRuns() {
+        let words = [Word(start: 0.0, end: 4.0, text: "えっと……そうだ。値は3.14です。")]
+        let cues = builder.build(words, chunkStart: 0)
+        #expect(cues.map(\.text) == ["えっと……", "そうだ。", "値は3.14です。"])
+        let quoted = [Word(start: 0.0, end: 3.0, text: "「行くよ。」と言った。")]
+        let quotedCues = builder.build(quoted, chunkStart: 0)
+        #expect(quotedCues.map(\.text) == ["「行くよ。」", "と言った。"])
+    }
+
     @Test("Latin words keep their spaces")
     func latinSpacing() {
         let words = [

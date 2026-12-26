@@ -356,7 +356,7 @@ struct PlayerScreen: View {
 
     /// A full screen-width horizontal drag covers this many seconds, the same
     /// anywhere on the screen and for any video length.
-    static let scrubSecondsPerScreenWidth: Double = 180
+    static let scrubSecondsPerScreenWidth: Double = 300
 
     /// Scrub target for a horizontal drag: fixed sensitivity, clamped to the video.
     static func scrubTarget(base: Double, translationWidth: Double, width: Double, duration: Double) -> Double {
