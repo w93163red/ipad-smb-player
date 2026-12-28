@@ -3,36 +3,51 @@ import SwiftUI
 struct LibraryView: View {
     @Environment(AppState.self) private var app
     @State private var showSettings = false
-    @State private var folderPath: [FolderRoute] = []
-    @State private var rootReloadID = 0
+    @State private var navigation = LibraryNavigationState()
 
     var body: some View {
-        NavigationStack(path: $folderPath) {
-            FolderScreen(path: app.settings.smb.rootPath) {
-                showSettings = true
-            }
-            .id(rootReloadID)
+        NavigationStack(path: $navigation.path) {
+            FolderScreen(
+                path: app.settings.smb.rootPath,
+                reloadToken: navigation.reloadToken,
+                breadcrumbs: breadcrumbs,
+                onSelectBreadcrumb: selectBreadcrumb,
+                onSettings: { showSettings = true }
+            )
             .navigationDestination(for: FolderRoute.self) { route in
-                FolderScreen(path: route.path) {
-                    showSettings = true
-                }
+                FolderScreen(
+                    path: route.path,
+                    reloadToken: navigation.reloadToken,
+                    breadcrumbs: breadcrumbs,
+                    onSelectBreadcrumb: selectBreadcrumb,
+                    onSettings: { showSettings = true }
+                )
             }
         }
         .sheet(isPresented: $showSettings, onDismiss: {
-            folderPath.removeAll()
-            rootReloadID += 1
+            navigation.settingsDismissed()
         }) {
             SettingsView()
         }
     }
-}
 
-struct FolderRoute: Hashable {
-    let path: String
+    private var breadcrumbs: [FileBreadcrumb] {
+        FileBreadcrumb.items(folderPath: navigation.path)
+    }
+
+    private func selectBreadcrumb(_ item: FileBreadcrumb) {
+        let path = FileBreadcrumb.path(selecting: item, from: navigation.path)
+        if path != navigation.path {
+            navigation.path = path
+        }
+    }
 }
 
 struct FolderScreen: View {
     let path: String
+    let reloadToken: Int
+    let breadcrumbs: [FileBreadcrumb]
+    let onSelectBreadcrumb: (FileBreadcrumb) -> Void
     let onSettings: () -> Void
 
     @Environment(AppState.self) private var app
@@ -47,6 +62,9 @@ struct FolderScreen: View {
 
     var body: some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                breadcrumbBar
+            }
             .navigationTitle(path == app.settings.smb.rootPath ? "资料库" : (path as NSString).lastPathComponent)
             .searchable(
                 text: $searchText,
@@ -64,12 +82,65 @@ struct FolderScreen: View {
                 }
             }
             .refreshable { await load() }
-            .task(id: path) {
+            .task(id: "\(path)\u{1F}\(reloadToken)") {
                 loadSortPreference()
                 await load()
             }
             .onChange(of: sortField) { _, _ in saveSortPreference() }
             .onChange(of: sortAscending) { _, _ in saveSortPreference() }
+    }
+
+    private var breadcrumbBar: some View {
+        HStack(spacing: 8) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 2) {
+                    ForEach(breadcrumbs) { item in
+                        if item.isCurrent {
+                            Text(item.title)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                                .padding(.horizontal, 8)
+                                .frame(minHeight: 44)
+                                .accessibilityLabel("\(item.title)，第 \(item.depth) 层，当前位置")
+                                .accessibilityAddTraits(.isSelected)
+                        } else {
+                            Button {
+                                onSelectBreadcrumb(item)
+                            } label: {
+                                Text(item.title)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 8)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(item.title)，第 \(item.depth) 层")
+                            .accessibilityHint("返回第 \(item.depth) 层")
+                        }
+                        if item.id != breadcrumbs.last?.id {
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .defaultScrollAnchor(.trailing)
+
+            Text("第 \(breadcrumbs.last?.depth ?? 1) 层")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .fixedSize()
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 2)
+        .background(.bar)
     }
 
     @ViewBuilder
@@ -303,10 +374,12 @@ private struct VideoCard: View {
                             Image(uiImage: thumbnail)
                                 .resizable()
                                 .scaledToFill()
+                                .accessibilityHidden(true)
                         } else {
                             Image(systemName: "film")
                                 .font(.largeTitle)
                                 .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -328,6 +401,9 @@ private struct VideoCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
             .contentShape(RoundedRectangle(cornerRadius: 14))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.name)
+            .accessibilityValue(caption)
         }
         .buttonStyle(.plain)
         .task(id: item) {
@@ -340,6 +416,6 @@ private struct VideoCard: View {
             ByteCountFormatter.string(fromByteCount: $0, countStyle: .file)
         }
         let date = item.modifiedAt?.formatted(date: .abbreviated, time: .shortened)
-        return [size, date].compactMap { $0 }.joined(separator: " · ")
+        return [size, date].compactMap { $0 }.joined(separator: "，")
     }
 }

@@ -175,8 +175,9 @@ struct PlayerScreen: View {
                 Button {
                     app.closeSession()
                 } label: {
-                    Label("返回", systemImage: "chevron.left")
+                    Image(systemName: "chevron.left")
                 }
+                .accessibilityLabel("返回")
                 .buttonStyle(.glass)
                 Text(session.item.name)
                     .font(.headline)

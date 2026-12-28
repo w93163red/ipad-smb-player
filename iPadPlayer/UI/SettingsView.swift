@@ -169,8 +169,12 @@ struct SettingsView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }.buttonStyle(.glassProminent)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("关闭设置")
+                    .buttonStyle(.glass)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()

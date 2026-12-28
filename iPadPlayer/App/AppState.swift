@@ -8,9 +8,16 @@ import AetherEngine
 @Observable
 final class AppState {
     let settings = AppSettings()
-    let thumbnailProvider = ThumbnailProvider()
+    let progressStore: WatchProgressStore
+    let thumbnailProvider: ThumbnailProvider
     var listingError: String?
     var activeSession: PlaybackSession?
+
+    init() {
+        let progressStore = WatchProgressStore()
+        self.progressStore = progressStore
+        self.thumbnailProvider = ThumbnailProvider(progressStore: progressStore)
+    }
 
     func list(path: String) async throws -> [LibraryEntry] {
         guard let library = settings.makeLibrary() else {
@@ -51,10 +58,18 @@ final class AppState {
                 )
             }
             activeSession?.end()
-            let session = PlaybackSession(item: item, player: player, timeline: timeline)
+            let session = PlaybackSession(item: item, player: player,
+                                          timeline: timeline,
+                                          progressStore: progressStore)
             activeSession = session
-            try await player.load(item)
+            let progress = progressStore.progress(for: item)
+            let startPosition = WatchProgressPolicy.resumePosition(
+                position: progress?.position,
+                duration: progress?.duration ?? 0
+            )
+            try await player.load(item, startPosition: startPosition)
             session.startCaptionsIfNeeded()
+            session.startProgressTrackingIfNeeded()
         } catch {
             listingError = "打开失败：\(error)"
             activeSession?.end()
@@ -87,12 +102,18 @@ final class PlaybackSession {
     let item: VideoItem
     let player: Player
     let timeline: CaptionTimeline?
+    private let progressStore: WatchProgressStore
     private var captionTask: Task<Void, Never>?
+    private var progressTask: Task<Void, Never>?
 
-    init(item: VideoItem, player: Player, timeline: CaptionTimeline?) {
+    init(item: VideoItem,
+         player: Player,
+         timeline: CaptionTimeline?,
+         progressStore: WatchProgressStore) {
         self.item = item
         self.player = player
         self.timeline = timeline
+        self.progressStore = progressStore
     }
 
     func startCaptionsIfNeeded() {
@@ -100,8 +121,30 @@ final class PlaybackSession {
         captionTask = Task { await timeline.run() }
     }
 
+    func startProgressTrackingIfNeeded() {
+        guard progressTask == nil else { return }
+        progressTask = Task { [weak self] in
+            guard let self else { return }
+            for await time in self.player.engine.clock.$currentTime.values {
+                guard !Task.isCancelled else { return }
+                self.progressStore.record(
+                    item: self.item,
+                    position: time,
+                    duration: self.player.engine.duration
+                )
+            }
+        }
+    }
+
     func end() {
         captionTask?.cancel()
+        progressTask?.cancel()
+        progressStore.record(
+            item: item,
+            position: player.engine.clock.currentTime,
+            duration: player.engine.duration,
+            force: true
+        )
         player.stop()
     }
 }

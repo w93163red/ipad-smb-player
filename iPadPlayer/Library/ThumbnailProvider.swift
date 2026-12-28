@@ -7,11 +7,17 @@ import UIKit
 actor ThumbnailProvider {
     private static let maximumConcurrentGenerations = 2
 
+    private let progressStore: WatchProgressStore
     private var activeGenerations = 0
     private var waiters: [CheckedContinuation<Void, Never>] = []
 
+    init(progressStore: WatchProgressStore) {
+        self.progressStore = progressStore
+    }
+
     func thumbnail(for item: VideoItem) async -> UIImage? {
-        guard let cacheURL = try? cacheFileURL(for: item) else { return nil }
+        let progress = await progressStore.progress(for: item)
+        guard let cacheURL = try? cacheFileURL(for: item, progress: progress) else { return nil }
         if let cached = UIImage(contentsOfFile: cacheURL.path) {
             return cached
         }
@@ -25,7 +31,7 @@ actor ThumbnailProvider {
             return cached
         }
 
-        guard let image = await generateThumbnail(for: item),
+        guard let image = await generateThumbnail(for: item, progress: progress),
               let data = image.jpegData(compressionQuality: 0.7) else {
             return nil
         }
@@ -33,7 +39,7 @@ actor ThumbnailProvider {
         return image
     }
 
-    private func generateThumbnail(for item: VideoItem) async -> UIImage? {
+    private func generateThumbnail(for item: VideoItem, progress: WatchProgress?) async -> UIImage? {
         let asset: AVURLAsset
         let proxy: SMBAssetProxy?
 
@@ -54,17 +60,15 @@ actor ThumbnailProvider {
 
         let duration = try? await asset.load(.duration)
         let durationSeconds = duration.map { CMTimeGetSeconds($0) } ?? 0
-        let frameSeconds: Double
-        if durationSeconds.isFinite && durationSeconds > 0 {
-            frameSeconds = min(durationSeconds * 0.1, 5)
-        } else {
-            frameSeconds = 5
-        }
+        let frameSeconds = WatchProgressPolicy.thumbnailTime(
+            position: progress?.position,
+            duration: durationSeconds
+        )
 
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
-        generator.requestedTimeToleranceBefore = CMTime(seconds: 2, preferredTimescale: 600)
-        generator.requestedTimeToleranceAfter = CMTime(seconds: 2, preferredTimescale: 600)
+        generator.requestedTimeToleranceBefore = CMTime(seconds: 1, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = CMTime(seconds: 1, preferredTimescale: 600)
         generator.maximumSize = CGSize(width: 640, height: 360)
 
         let time = CMTime(seconds: frameSeconds, preferredTimescale: 600)
@@ -80,7 +84,7 @@ actor ThumbnailProvider {
         }
     }
 
-    private func cacheFileURL(for item: VideoItem) throws -> URL {
+    private func cacheFileURL(for item: VideoItem, progress: WatchProgress?) throws -> URL {
         let fileManager = FileManager.default
         let applicationSupport = try fileManager.url(
             for: .applicationSupportDirectory,
@@ -93,7 +97,8 @@ actor ThumbnailProvider {
 
         let size = item.sizeBytes.map { String($0) } ?? "unknown-size"
         let modifiedAt = item.modifiedAt.map { String($0.timeIntervalSince1970) } ?? "unknown-date"
-        let identity = "\(item.path)\u{1F}\(size)\u{1F}\(modifiedAt)"
+        let frameMarker = progress.map { String(format: "watched-%.1f", $0.position) } ?? "unseen"
+        let identity = "\(item.progressID)\u{1F}\(size)\u{1F}\(modifiedAt)\u{1F}\(frameMarker)"
         let digest = SHA256.hash(data: Data(identity.utf8))
         let filename = digest.map { String(format: "%02x", $0) }.joined()
         return directory.appendingPathComponent(filename).appendingPathExtension("jpeg")
