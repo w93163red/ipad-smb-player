@@ -62,16 +62,16 @@ struct FolderScreen: View {
 
     var body: some View {
         content
-            .safeAreaInset(edge: .top, spacing: 0) {
-                breadcrumbBar
-            }
-            .navigationTitle(path == app.settings.smb.rootPath ? "资料库" : (path as NSString).lastPathComponent)
+            .navigationTitle("")
             .searchable(
                 text: $searchText,
                 placement: .toolbar,
                 prompt: "搜索视频"
             )
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    breadcrumbView
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     sortMenu
                 }
@@ -90,7 +90,7 @@ struct FolderScreen: View {
             .onChange(of: sortAscending) { _, _ in saveSortPreference() }
     }
 
-    private var breadcrumbBar: some View {
+    private var breadcrumbView: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 2) {
                 ForEach(breadcrumbs) { item in
@@ -131,9 +131,7 @@ struct FolderScreen: View {
         }
         .scrollIndicators(.hidden)
         .defaultScrollAnchor(.leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 2)
-        .background(.bar)
+        .frame(maxWidth: 280, alignment: .leading)
     }
 
     @ViewBuilder
