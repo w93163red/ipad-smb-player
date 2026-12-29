@@ -13,8 +13,8 @@ struct LibraryNavigationTests {
         #expect(state.reloadToken == token + 1)
     }
 
-    @Test("breadcrumbs expose every level with root as level one")
-    func breadcrumbDepth() {
+    @Test("breadcrumbs list the folder trail and mark the current folder")
+    func breadcrumbTrail() {
         let path = [
             FolderRoute(path: "Movies"),
             FolderRoute(path: "Movies/SciFi"),
@@ -22,7 +22,6 @@ struct LibraryNavigationTests {
         ]
         let items = FileBreadcrumb.items(rootTitle: "资料库", folderPath: path)
         #expect(items.map(\.title) == ["资料库", "Movies", "SciFi", "2026"])
-        #expect(items.map(\.depth) == [1, 2, 3, 4])
         #expect(items.map(\.isCurrent) == [false, false, false, true])
     }
 

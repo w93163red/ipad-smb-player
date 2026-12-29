@@ -91,53 +91,46 @@ struct FolderScreen: View {
     }
 
     private var breadcrumbBar: some View {
-        HStack(spacing: 8) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 2) {
-                    ForEach(breadcrumbs) { item in
-                        if item.isCurrent {
+        ScrollView(.horizontal) {
+            HStack(spacing: 2) {
+                ForEach(breadcrumbs) { item in
+                    if item.isCurrent {
+                        Text(item.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .padding(.horizontal, 8)
+                            .frame(minHeight: 44)
+                            .accessibilityLabel("\(item.title)，当前位置")
+                            .accessibilityAddTraits(.isSelected)
+                    } else {
+                        Button {
+                            onSelectBreadcrumb(item)
+                        } label: {
                             Text(item.title)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.primary)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .padding(.horizontal, 8)
                                 .frame(minHeight: 44)
-                                .accessibilityLabel("\(item.title)，第 \(item.depth) 层，当前位置")
-                                .accessibilityAddTraits(.isSelected)
-                        } else {
-                            Button {
-                                onSelectBreadcrumb(item)
-                            } label: {
-                                Text(item.title)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .padding(.horizontal, 8)
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("\(item.title)，第 \(item.depth) 层")
-                            .accessibilityHint("返回第 \(item.depth) 层")
+                                .contentShape(Rectangle())
                         }
-                        if item.id != breadcrumbs.last?.id {
-                            Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                                .accessibilityHidden(true)
-                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(item.title)
+                        .accessibilityHint("返回\(item.title)")
+                    }
+                    if item.id != breadcrumbs.last?.id {
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                 }
             }
-            .scrollIndicators(.hidden)
-            .defaultScrollAnchor(.trailing)
-
-            Text("第 \(breadcrumbs.last?.depth ?? 1) 层")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .fixedSize()
-                .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollIndicators(.hidden)
+        .defaultScrollAnchor(.leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 2)
         .background(.bar)
