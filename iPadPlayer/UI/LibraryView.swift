@@ -72,6 +72,7 @@ struct FolderScreen: View {
                 ToolbarItem(placement: .topBarLeading) {
                     breadcrumbView
                 }
+                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     sortMenu
                 }
