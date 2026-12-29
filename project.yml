@@ -54,11 +54,24 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  iPadPlayerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - iPadPlayerUITests
+    dependencies:
+      - target: iPadPlayer
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: iPadPlayer
 schemes:
   iPadPlayer:
     build:
       targets:
         iPadPlayer: all
         iPadPlayerTests: [test]
+        iPadPlayerUITests: [test]
     test:
-      targets: [iPadPlayerTests]
+      targets: [iPadPlayerTests, iPadPlayerUITests]

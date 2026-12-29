@@ -62,6 +62,9 @@ struct FolderScreen: View {
 
     var body: some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                breadcrumbView
+            }
             .navigationTitle("")
             .searchable(
                 text: $searchText,
@@ -69,10 +72,6 @@ struct FolderScreen: View {
                 prompt: "搜索视频"
             )
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    breadcrumbView
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     sortMenu
                 }
@@ -132,7 +131,8 @@ struct FolderScreen: View {
         }
         .scrollIndicators(.hidden)
         .defaultScrollAnchor(.leading)
-        .frame(maxWidth: 280, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
     }
 
     @ViewBuilder

@@ -10,6 +10,7 @@ final class AppState {
     let settings = AppSettings()
     let progressStore: WatchProgressStore
     let thumbnailProvider: ThumbnailProvider
+    private let libraryOverride: (any Library)?
     var listingError: String?
     var activeSession: PlaybackSession?
 
@@ -17,9 +18,15 @@ final class AppState {
         let progressStore = WatchProgressStore()
         self.progressStore = progressStore
         self.thumbnailProvider = ThumbnailProvider(progressStore: progressStore)
+        self.libraryOverride = ProcessInfo.processInfo.arguments.contains("--ui-test-library")
+            ? UITestLibrary()
+            : nil
     }
 
     func list(path: String) async throws -> [LibraryEntry] {
+        if let libraryOverride {
+            return try await libraryOverride.list(path)
+        }
         guard let library = settings.makeLibrary() else {
             throw LibraryError.notConfigured
         }

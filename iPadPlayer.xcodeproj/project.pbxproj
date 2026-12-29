@@ -33,6 +33,7 @@
 		C04D6B58A4E15D79B3B18B2B /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A96D6584378A131C9A39031 /* Player.swift */; };
 		C9B375FDD3BCF06BBA7D4B3B /* LibraryNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FA33E7CE9CDA5393C813755 /* LibraryNavigation.swift */; };
 		CC5DBE0946F01E2F844EDFCA /* EmbeddedSubtitlesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642C18A46CB35BC170F08EDB /* EmbeddedSubtitlesTests.swift */; };
+		D8FA422145CF91D161C9E03F /* BreadcrumbUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83BD64F2937115328142A01 /* BreadcrumbUITests.swift */; };
 		DB2D7A37A2E38FBC43A09125 /* CaptionTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D9FD352C33D61062799B381 /* CaptionTimelineTests.swift */; };
 		DBFF3E00CCA82C85EDB15951 /* WatchProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 328888B8AD9A93C54E6CC171 /* WatchProgress.swift */; };
 		DF33588B78D089098FA9424F /* EmbeddedSubtitles.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4B590052CA66A0F008A7745 /* EmbeddedSubtitles.swift */; };
@@ -45,6 +46,13 @@
 
 /* Begin PBXContainerItemProxy section */
 		429840F2CA1DD794EB9100A6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CEB9E2E622273D16C2B2FDE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 23118A71F02D46A43FA42B46;
+			remoteInfo = iPadPlayer;
+		};
+		815BDF4B46C2FBE922943818 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = CEB9E2E622273D16C2B2FDE0 /* Project object */;
 			proxyType = 1;
@@ -72,9 +80,11 @@
 		8358C10710B65F9D83D69F76 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		898A49A7B919BD48B42CD62E /* iPadPlayer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iPadPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8B76E7DFCCD490CFD5FB0FE0 /* OpenAITranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAITranslator.swift; sourceTree = "<group>"; };
+		930D0F96BC0CA8C6D2B18423 /* iPadPlayerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = iPadPlayerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		998006185BB811F04B56F96A /* ThumbnailProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailProvider.swift; sourceTree = "<group>"; };
 		9B14ACB8E3A274F08DFAAA87 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		9FA33E7CE9CDA5393C813755 /* LibraryNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryNavigation.swift; sourceTree = "<group>"; };
+		A83BD64F2937115328142A01 /* BreadcrumbUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreadcrumbUITests.swift; sourceTree = "<group>"; };
 		AB4FD286B6B735554B458913 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		AD3AFD6F410CA643221BC586 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B87A772FD85C5D6A08E26C09 /* SystemVolumeBrightness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolumeBrightness.swift; sourceTree = "<group>"; };
@@ -105,11 +115,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		4456863712CB913EC820707B /* iPadPlayerUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A83BD64F2937115328142A01 /* BreadcrumbUITests.swift */,
+			);
+			path = iPadPlayerUITests;
+			sourceTree = "<group>";
+		};
 		486AFC60889D4DCA4985D162 = {
 			isa = PBXGroup;
 			children = (
 				A8CB6EF25BDA33811F71BE15 /* iPadPlayer */,
 				D0F19FA9381D22EBFDFCEE2C /* iPadPlayerTests */,
+				4456863712CB913EC820707B /* iPadPlayerUITests */,
 				550307D485FA8193604DAB0A /* Packages */,
 				E55F9D2725A02F9C4E5287D1 /* Products */,
 			);
@@ -230,6 +249,7 @@
 			children = (
 				898A49A7B919BD48B42CD62E /* iPadPlayer.app */,
 				F5E5B34B7FA9E6CBF8E54B31 /* iPadPlayerTests.xctest */,
+				930D0F96BC0CA8C6D2B18423 /* iPadPlayerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -259,6 +279,24 @@
 			productReference = 898A49A7B919BD48B42CD62E /* iPadPlayer.app */;
 			productType = "com.apple.product-type.application";
 		};
+		61D05CB57F36E327CC765FB0 /* iPadPlayerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 41BB0F63DBF3EAF76DF82EC0 /* Build configuration list for PBXNativeTarget "iPadPlayerUITests" */;
+			buildPhases = (
+				A88767E7BD837B3FB7563739 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				01759FEDD6EAE59B9579E6ED /* PBXTargetDependency */,
+			);
+			name = iPadPlayerUITests;
+			packageProductDependencies = (
+			);
+			productName = iPadPlayerUITests;
+			productReference = 930D0F96BC0CA8C6D2B18423 /* iPadPlayerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		9B51005E19950E6AC9BE72E5 /* iPadPlayerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A2BE93F3ED18DDF5619C9C51 /* Build configuration list for PBXNativeTarget "iPadPlayerTests" */;
@@ -286,6 +324,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					61D05CB57F36E327CC765FB0 = {
+						TestTargetID = 23118A71F02D46A43FA42B46;
+					};
 				};
 			};
 			buildConfigurationList = 96FD9F8EC4DD2A9174022E42 /* Build configuration list for PBXProject "iPadPlayer" */;
@@ -308,6 +349,7 @@
 			targets = (
 				23118A71F02D46A43FA42B46 /* iPadPlayer */,
 				9B51005E19950E6AC9BE72E5 /* iPadPlayerTests */,
+				61D05CB57F36E327CC765FB0 /* iPadPlayerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -335,6 +377,14 @@
 				435C86338407F1A881810B93 /* PlayerScreenTests.swift in Sources */,
 				4F7D687BE06EFB191C4E0253 /* TestDoubles.swift in Sources */,
 				ED3BAA92D2E9B2D2C8E8BD71 /* WatchProgressTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A88767E7BD837B3FB7563739 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8FA422145CF91D161C9E03F /* BreadcrumbUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -371,6 +421,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		01759FEDD6EAE59B9579E6ED /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 23118A71F02D46A43FA42B46 /* iPadPlayer */;
+			targetProxy = 815BDF4B46C2FBE922943818 /* PBXContainerItemProxy */;
+		};
 		690F649EEA4BFCC1C4A3DDA0 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 23118A71F02D46A43FA42B46 /* iPadPlayer */;
@@ -379,6 +434,24 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		005F9E4074BF09307C38A878 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.ling.iPadPlayerUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iPadPlayer;
+			};
+			name = Debug;
+		};
 		05B4F913A3DAE452D2D2EFEE /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -551,6 +624,24 @@
 			};
 			name = Debug;
 		};
+		B48532FECBC9BD80BBDBD7CF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.ling.iPadPlayerUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = iPadPlayer;
+			};
+			name = Release;
+		};
 		CACAEE73784E6959AB13B15C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -571,6 +662,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		41BB0F63DBF3EAF76DF82EC0 /* Build configuration list for PBXNativeTarget "iPadPlayerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				005F9E4074BF09307C38A878 /* Debug */,
+				B48532FECBC9BD80BBDBD7CF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		96FD9F8EC4DD2A9174022E42 /* Build configuration list for PBXProject "iPadPlayer" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

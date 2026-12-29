@@ -36,6 +36,20 @@
                ReferencedContainer = "container:iPadPlayer.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "61D05CB57F36E327CC765FB0"
+               BuildableName = "iPadPlayerUITests.xctest"
+               BlueprintName = "iPadPlayerUITests"
+               ReferencedContainer = "container:iPadPlayer.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -62,6 +76,17 @@
                BlueprintIdentifier = "9B51005E19950E6AC9BE72E5"
                BuildableName = "iPadPlayerTests.xctest"
                BlueprintName = "iPadPlayerTests"
+               ReferencedContainer = "container:iPadPlayer.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "61D05CB57F36E327CC765FB0"
+               BuildableName = "iPadPlayerUITests.xctest"
+               BlueprintName = "iPadPlayerUITests"
                ReferencedContainer = "container:iPadPlayer.xcodeproj">
             </BuildableReference>
          </TestableReference>

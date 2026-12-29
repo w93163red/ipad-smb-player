@@ -139,3 +139,21 @@ struct FakeLibrary: Library {
         }
     }
 }
+
+/// Deterministic folder tree used by UI tests.
+struct UITestLibrary: Library {
+    func list(_ path: String) async throws -> [LibraryEntry] {
+        switch path {
+        case "":
+            return [.folder("Movies"), .folder("Shows")]
+        case "Movies":
+            return [.folder("SciFi"), .folder("Drama")]
+        case "Movies/SciFi":
+            return [.folder("2026"), .folder("Classics")]
+        case "Movies/SciFi/2026":
+            return [.folder("Season 1")]
+        default:
+            return []
+        }
+    }
+}
