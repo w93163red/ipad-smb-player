@@ -40,7 +40,18 @@ final class AppState {
             var timeline: CaptionTimeline?
             let extractor = AudioExtractor(item: item)
             let transcriber = settings.makeChunkTranscriber()
-            if await EmbeddedSubtitles.hasTrack(in: extractor.asset) {
+            let sidecarCues = await SidecarSubtitles.cues(for: item)
+            if !sidecarCues.isEmpty {
+                timeline = CaptionTimeline(
+                    item: item,
+                    source: extractor,
+                    transcriber: transcriber,
+                    translator: settings.makeTranslator(),
+                    clock: Self.clockStream(of: player),
+                    prebuiltCues: sidecarCues
+                )
+            }
+            if timeline == nil, await EmbeddedSubtitles.hasTrack(in: extractor.asset) {
                 do {
                     let cues = try await EmbeddedSubtitles.cues(in: extractor.asset)
                     timeline = CaptionTimeline(

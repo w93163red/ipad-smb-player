@@ -23,6 +23,7 @@ struct VideoItem: Identifiable, Hashable, Sendable {
     var name: String { (path as NSString).lastPathComponent }
     var sizeBytes: Int64?
     var modifiedAt: Date? = nil
+    var sidecarSubtitlePaths: [String] = []
 }
 
 /// One row of a library listing: a navigable folder or a playable video.
@@ -69,18 +70,26 @@ final class SMBLibrary: Library {
             _ = try await client.connectShare(endpoint.share)
 
             let files = try await client.listDirectory(path: path)
-            return files
-                .filter { !$0.isHidden && !$0.name.hasPrefix(".") }
+            let visibleFiles = files.filter { !$0.isHidden && !$0.name.hasPrefix(".") }
+            let subtitleNames = visibleFiles
+                .filter { !$0.isDirectory && SidecarSubtitles.isSubtitleFile($0.name) }
+                .map(\.name)
+            return visibleFiles
                 .compactMap { file -> LibraryEntry? in
                     if file.isDirectory {
                         return file.name.hasSuffix("$") ? nil : .folder(file.name)
                     }
                     guard file.name.lowercased().hasSuffix(".mp4") else { return nil }
+                    let subtitlePaths = SidecarSubtitles.candidates(
+                        videoName: file.name,
+                        subtitleNames: subtitleNames
+                    ).map { join(path, $0) }
                     return .video(VideoItem(path: join(path, file.name),
                                             endpoint: endpoint,
                                             url: nil,
                                             sizeBytes: Int64(file.size),
-                                            modifiedAt: file.lastWriteTime))
+                                            modifiedAt: file.lastWriteTime,
+                                            sidecarSubtitlePaths: subtitlePaths))
                 }
                 .sorted { lhs, rhs in
                     switch (lhs, rhs) {
@@ -123,6 +132,19 @@ final class SMBLibrary: Library {
         var dir = directory
         if !dir.hasSuffix("/") { dir += "/" }
         return dir + name
+    }
+}
+
+enum SMBRemoteFile {
+    static func download(path: String, endpoint: SMBEndpoint) async throws -> Data {
+        var client = SMBClient(host: endpoint.server.host ?? "",
+                               port: endpoint.server.port ?? 445)
+        defer { client.session.disconnect() }
+        _ = try await client.login(username: endpoint.username.isEmpty ? nil : endpoint.username,
+                                   password: endpoint.password.isEmpty ? nil : endpoint.password,
+                                   domain: endpoint.domain.isEmpty ? nil : endpoint.domain)
+        _ = try await client.connectShare(endpoint.share)
+        return try await client.download(path: path)
     }
 }
 
